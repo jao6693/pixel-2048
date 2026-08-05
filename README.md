@@ -44,4 +44,4 @@ An 8-bit retro pixel-style 2048 game built with pure HTML, CSS, and JavaScript. 
 
 ## 📜 License
 
-MIT License.
+Apache License 2.0. See [LICENSE](LICENSE) for details.
