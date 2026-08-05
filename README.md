@@ -2,6 +2,8 @@
 
 An 8-bit retro pixel-style 2048 game built with pure HTML, CSS, and JavaScript. Features CRT overlay effects, retro arcade typography, sound toggles, high score tracking, and smooth animations.
 
+> 🌐 **Live App Preview**: [View on Google AI Studio](https://ai.studio/apps/2d138cb6-4d8a-4172-b213-e992c4040670)
+
 ## 🌟 Features
 
 - **Retro 8-Bit Aesthetics**: Custom pixel typography (`Press Start 2P`), CRT scanline overlay, and nostalgic color palette.
@@ -20,11 +22,11 @@ An 8-bit retro pixel-style 2048 game built with pure HTML, CSS, and JavaScript. 
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/YOUR_USERNAME/pixel-2048.git
+   git clone https://github.com/edwardc-gcp/pixel-2048.git
    cd pixel-2048
    ```
 
-2. Install dependencies:
+2. Install dependencies (or run `./init.sh`):
    ```bash
    npm install
    ```
