@@ -32,7 +32,4 @@ echo "npm version: $(npm -v)"
 echo "Installing dependencies..."
 npm install
 
-echo "Installing Playwright Chromium dependencies..."
-npx playwright install --with-deps chromium || true
-
 echo "--- Setup Complete! Run 'npm run dev' to start the local development server. ---"
