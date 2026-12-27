@@ -288,6 +288,128 @@
       z-index: 20;
     }
 
+    .tiles-container.solver-fast .tile {
+      transition: none !important;
+      animation: none !important;
+    }
+
+    /* Docked 8-Bit AI Solver HUD */
+    .solver-hud {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .solver-hud-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .solver-hud-title {
+      font-size: 8px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .solver-badge {
+      font-size: 7px;
+      padding: 3px 5px;
+      border: 1px solid var(--border);
+      background: #000;
+      color: var(--text-muted);
+    }
+
+    .solver-badge.running {
+      background: #5b0000;
+      color: #ff4444;
+      border-color: #8b0000;
+    }
+
+    .solver-badge.hint {
+      background: #002b3b;
+      color: #33ccff;
+      border-color: #0088cc;
+    }
+
+    .solver-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      background: #1a1a1a;
+      color: var(--text);
+      border: 2px solid var(--border);
+      font-size: 7px;
+      padding: 6px 6px;
+      cursor: pointer;
+      flex: 1;
+      text-align: center;
+      box-shadow: inset -1px -1px 0 #000, inset 1px 1px 0 #3a3a3a;
+    }
+
+    .btn-mini:active {
+      transform: translateY(1px);
+    }
+
+    .btn-mini.active {
+      background: #003b00;
+      color: #00ff41;
+      border-color: #00ff41;
+    }
+
+    .btn-mini.accent {
+      color: #33ccff;
+      border-color: #0055aa;
+    }
+
+    .solver-telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      background: #080808;
+      border: 2px solid #2a2a2a;
+      padding: 6px;
+      font-size: 6px;
+    }
+
+    .telemetry-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .telemetry-label {
+      color: var(--text-muted);
+      font-size: 5.5px;
+    }
+
+    .telemetry-val {
+      color: var(--text);
+      font-size: 7.5px;
+    }
+
+    .solver-dirs {
+      display: flex;
+      justify-content: space-between;
+      background: #080808;
+      border: 1px solid #2a2a2a;
+      padding: 4px 6px;
+      font-size: 6px;
+      color: var(--text-muted);
+    }
+
+    .solver-dirs span.best {
+      color: #ffff00;
+    }
+
     @keyframes tile-merge-pop {
       0% { transform: scale(1); }
       50% { transform: scale(1.22); filter: brightness(1.3); }
@@ -451,7 +573,64 @@
       <!-- Game Over / Win Overlay -->
       <div class="overlay" id="game-overlay">
         <div class="overlay-title" id="overlay-title">GAME OVER</div>
-        <button class="btn" id="btn-overlay-restart" style="padding: 12px 20px; font-size: 10px;">TRY AGAIN</button>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary" id="btn-overlay-continue" style="padding: 12px 14px; font-size: 9px; display: none;">KEEP PLAYING</button>
+          <button class="btn" id="btn-overlay-restart" style="padding: 12px 14px; font-size: 9px;">TRY AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Docked 8-Bit AI Solver HUD -->
+    <div class="pixel-box solver-hud" id="solver-hud">
+      <div class="solver-hud-header">
+        <div class="solver-hud-title">
+          <span>🤖 CORNER-AI</span>
+          <span class="solver-badge" id="hud-status">IDLE</span>
+        </div>
+        <div style="font-size: 7px; color: var(--text-muted);">
+          AI BEST: <span id="hud-ai-best" style="color: var(--text);">0</span>
+        </div>
+      </div>
+
+      <div class="solver-row">
+        <button class="btn-mini accent" id="btn-solver-step" title="Execute Single AI Move (.)">STEP [.]</button>
+        <button class="btn-mini accent" id="btn-solver-hint" title="Show Optimal Move Hint (H)">HINT [H]</button>
+        <button class="btn-mini active" id="btn-speed-watch" data-speed="watch" title="Watch Speed (80ms)">WATCH</button>
+        <button class="btn-mini" id="btn-speed-fast" data-speed="fast" title="Fast Speed (40ms)">FAST</button>
+        <button class="btn-mini" id="btn-speed-turbo" data-speed="turbo" title="Turbo Speed (Max)">TURBO</button>
+      </div>
+
+      <div class="solver-row">
+        <button class="btn-mini" id="btn-toggle-cap" title="Pause when 2048 tile is reached">2048 CAP: OFF</button>
+        <button class="btn-mini" id="btn-toggle-loop" title="Auto-restart on Game Over for benchmarking">AUTO-LOOP: OFF</button>
+        <button class="btn-mini" id="btn-reset-stats" style="flex: 0 0 48px;" title="Clear Session Stats">CLR</button>
+      </div>
+
+      <div class="solver-telemetry">
+        <div class="telemetry-cell">
+          <span class="telemetry-label">MOVE</span>
+          <span class="telemetry-val" id="hud-best-move">--</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">DEPTH</span>
+          <span class="telemetry-val" id="hud-depth">--</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">SPEED</span>
+          <span class="telemetry-val" id="hud-throughput">--</span>
+        </div>
+        <div class="telemetry-cell">
+          <span class="telemetry-label">RUNS / 2048%</span>
+          <span class="telemetry-val" id="hud-winrate">0 / --</span>
+        </div>
+      </div>
+
+      <div class="solver-dirs" id="hud-dir-scores">
+        <span data-dir="down">▼D:--</span>
+        <span data-dir="right">►R:--</span>
+        <span data-dir="left">◄L:--</span>
+        <span data-dir="up">▲U:--</span>
+        <span>PEAK:<b id="hud-peak" style="color: var(--text);">0</b></span>
       </div>
     </div>
 
@@ -535,11 +714,15 @@
         this.board = Array(4).fill(null).map(() => Array(4).fill(0));
         this.score = 0;
         this.bestScore = parseInt(localStorage.getItem('pixel2048_best') || '0', 10);
+        this.aiBestScore = parseInt(localStorage.getItem('pixel2048_ai_best') || '0', 10);
         this.history = [];
         this.gameOver = false;
         this.gameWon = false;
         this.hasContinued = false;
-        this.autoplayInterval = null;
+        this.seqId = 0;
+        this.isAiAssisted = false;
+        this.solverFastMode = false;
+        this.lastMoveSource = 'init';
 
         // Elements
         this.tilesContainer = document.getElementById('tiles-container');
@@ -547,6 +730,7 @@
         this.bestScoreEl = document.getElementById('best-score');
         this.overlayEl = document.getElementById('game-overlay');
         this.overlayTitleEl = document.getElementById('overlay-title');
+        this.overlayContinueBtn = document.getElementById('btn-overlay-continue');
         this.autoplayBtn = document.getElementById('btn-autoplay');
 
         this.init();
@@ -554,13 +738,47 @@
 
       init() {
         this.bestScoreEl.textContent = this.bestScore;
-        this.reset();
+        this.reset('init');
         this.setupInputListeners();
         this.exposeGlobalAPI();
+        this.emitEvent('game:ready', { state: this.getSnapshot() });
       }
 
-      reset() {
-        this.stopAutoplay();
+      emitEvent(name, detail) {
+        window.dispatchEvent(new CustomEvent(name, { detail }));
+      }
+
+      getSnapshot() {
+        return {
+          seqId: this.seqId,
+          board: this.board.map(row => row.slice()),
+          score: this.score,
+          bestScore: this.bestScore,
+          aiBestScore: this.aiBestScore,
+          gameOver: this.gameOver,
+          gameWon: this.gameWon,
+          hasContinued: this.hasContinued,
+          isAiAssisted: this.isAiAssisted,
+          isAutoplayRunning: !!(window.solverInstance && window.solverInstance.isRunning)
+        };
+      }
+
+      setFastMode(enabled) {
+        this.solverFastMode = !!enabled;
+        if (this.tilesContainer) {
+          this.tilesContainer.classList.toggle('solver-fast', this.solverFastMode);
+        }
+        if (this.solverFastMode) {
+          this.tiles = this.tiles.filter(t => !t.toRemove);
+          this.updateDOMTiles();
+        }
+      }
+
+      reset(reason = 'manual') {
+        if (reason !== 'auto-loop' && window.solverInstance) {
+          window.solverInstance.stop(false);
+        }
+        this.seqId++;
         this.tiles = [];
         this.board = Array(4).fill(null).map(() => Array(4).fill(0));
         this.score = 0;
@@ -568,12 +786,21 @@
         this.gameOver = false;
         this.gameWon = false;
         this.hasContinued = false;
+        this.isAiAssisted = false;
+        this.lastMoveSource = 'reset';
         this.overlayEl.classList.remove('active');
+        if (this.overlayContinueBtn) this.overlayContinueBtn.style.display = 'none';
         this.tilesContainer.innerHTML = '';
 
         this.addRandomTile();
         this.addRandomTile();
         this.updateUI();
+
+        const snapshot = this.getSnapshot();
+        if (reason !== 'init') {
+          this.emitEvent('game:reset', { state: snapshot });
+          this.emitEvent('game:statechange', { state: snapshot, source: 'reset' });
+        }
       }
 
       saveState() {
@@ -585,10 +812,15 @@
       }
 
       undo() {
+        if (window.solverInstance && window.solverInstance.isRunning) {
+          window.solverInstance.stop(false);
+        }
         if (this.history.length === 0 || this.gameOver) return;
+        this.seqId++;
         const last = this.history.pop();
         this.board = last.board;
         this.score = last.score;
+        this.lastMoveSource = 'undo';
         this.overlayEl.classList.remove('active');
 
         // Rebuild tiles array from restored board state
@@ -610,6 +842,10 @@
         this.tilesContainer.innerHTML = '';
         this.updateUI();
         sound.playMove();
+
+        const snapshot = this.getSnapshot();
+        this.emitEvent('game:undo', { state: snapshot });
+        this.emitEvent('game:statechange', { state: snapshot, source: 'undo' });
       }
 
       getTileAt(r, c) {
@@ -634,7 +870,7 @@
         }
         if (emptyCells.length === 0) return;
         const randomCell = emptyCells[Math.floor(Math.random() * emptyCells.length)];
-        const val = Math.random() < 0.9 ? 2 : 4;
+        const val = Math.random() < 0.85 ? 2 : 4;
         const tile = {
           id: this.nextTileId++,
           value: val,
@@ -648,7 +884,7 @@
         this.updateBoardMatrix();
       }
 
-      move(direction) {
+      move(direction, source = 'manual') {
         if (this.gameOver) return false;
 
         // Clean up tiles marked toRemove from previous step and reset animation state
@@ -713,25 +949,55 @@
 
         if (moved) {
           this.saveState();
-          this.score += mergedScore;
-          if (mergedScore > 0) sound.playMerge();
-          else sound.playMove();
+          this.seqId++;
+          this.lastMoveSource = source;
+          if (source === 'solver') {
+            this.isAiAssisted = true;
+          }
 
-          if (this.score > this.bestScore) {
-            this.bestScore = this.score;
-            localStorage.setItem('pixel2048_best', this.bestScore);
+          this.score += mergedScore;
+          if (!this.solverFastMode) {
+            if (mergedScore > 0) sound.playMerge();
+            else sound.playMove();
+          }
+
+          if (!this.isAiAssisted) {
+            if (this.score > this.bestScore) {
+              this.bestScore = this.score;
+              localStorage.setItem('pixel2048_best', this.bestScore);
+            }
+          } else if (this.score > this.aiBestScore) {
+            this.aiBestScore = this.score;
+            localStorage.setItem('pixel2048_ai_best', this.aiBestScore);
           }
 
           this.updateBoardMatrix();
           this.addRandomTile();
-          this.checkGameState();
+
+          if (this.solverFastMode) {
+            this.tiles = this.tiles.filter(t => !t.toRemove);
+          }
+
+          this.checkGameState(source);
           this.updateUI();
 
-          // After slide animation finishes (110ms), remove slid merged tiles
-          setTimeout(() => {
-            this.tiles = this.tiles.filter(t => !t.toRemove);
-            this.updateDOMTiles();
-          }, 110);
+          if (!this.solverFastMode) {
+            // After slide animation finishes (110ms), remove slid merged tiles
+            const expectedSeq = this.seqId;
+            setTimeout(() => {
+              if (this.seqId === expectedSeq) {
+                this.tiles = this.tiles.filter(t => !t.toRemove);
+                this.updateDOMTiles();
+              }
+            }, 110);
+          }
+
+          this.emitEvent('game:statechange', {
+            state: this.getSnapshot(),
+            source,
+            direction,
+            mergedScore
+          });
 
           return true;
         }
@@ -775,14 +1041,31 @@
         return pos.r >= 0 && pos.r < 4 && pos.c >= 0 && pos.c < 4;
       }
 
-      checkGameState() {
+      checkGameState(source = 'manual') {
         if (this.gameWon && !this.hasContinued) {
-          sound.playWin();
-          this.overlayTitleEl.textContent = 'YOU WIN! (2048)';
-          this.overlayTitleEl.className = 'overlay-title win';
-          this.overlayEl.classList.add('active');
           this.hasContinued = true;
-          return;
+          sound.playWin();
+          const solverRunningEndless =
+            window.solverInstance &&
+            window.solverInstance.isRunning &&
+            !window.solverInstance.stopAt2048;
+
+          if (!solverRunningEndless) {
+            if (window.solverInstance && window.solverInstance.isRunning && window.solverInstance.stopAt2048) {
+              if (!window.solverInstance.autoLoop) {
+                window.solverInstance.stop(false);
+              }
+            }
+            this.overlayTitleEl.textContent = 'YOU WIN! (2048)';
+            this.overlayTitleEl.className = 'overlay-title win';
+            if (this.overlayContinueBtn) this.overlayContinueBtn.style.display = 'inline-block';
+            this.overlayEl.classList.add('active');
+          }
+
+          this.emitEvent('game:win', {
+            state: this.getSnapshot(),
+            source: source === 'solver' ? 'solver' : 'manual'
+          });
         }
 
         // Check empty cells
@@ -802,11 +1085,16 @@
 
         // No moves left -> Game Over
         this.gameOver = true;
-        this.stopAutoplay();
         sound.playGameOver();
         this.overlayTitleEl.textContent = 'GAME OVER!';
         this.overlayTitleEl.className = 'overlay-title';
+        if (this.overlayContinueBtn) this.overlayContinueBtn.style.display = 'none';
         this.overlayEl.classList.add('active');
+
+        this.emitEvent('game:gameover', {
+          state: this.getSnapshot(),
+          source: source === 'solver' ? 'solver' : 'manual'
+        });
       }
 
       updateUI() {
@@ -836,14 +1124,20 @@
             el.textContent = tile.value;
             if (tile.toRemove) {
               el.style.zIndex = '5';
+              el.dataset.toRemove = 'true';
             } else {
               el.style.zIndex = tile.isMerged ? '20' : '10';
+              delete el.dataset.toRemove;
             }
           } else {
             el = document.createElement('div');
             el.dataset.id = idStr;
             el.className = `tile ${valClass} ${posClass} ${tile.isNew ? 'tile-new' : ''}`;
             el.textContent = tile.value;
+            if (tile.toRemove) {
+              el.style.zIndex = '5';
+              el.dataset.toRemove = 'true';
+            }
             this.tilesContainer.appendChild(el);
           }
         }
@@ -855,83 +1149,82 @@
         });
       }
 
-      // Autoplay engine using "Corner-Heavy" Heuristic for QA & Workshop Testing
+      // Delegate autoplay controls to Pixel2048Solver
       toggleAutoplay() {
-        if (this.autoplayInterval) {
-          this.stopAutoplay();
-        } else {
-          this.startAutoplay(80);
+        if (window.solverInstance) {
+          window.solverInstance.toggle();
         }
       }
 
-      startAutoplay(speedMs = 80) {
-        if (this.autoplayInterval) clearInterval(this.autoplayInterval);
-        this.autoplayBtn.classList.add('active');
-        this.autoplayBtn.textContent = 'STOP [A]';
-
-        const directions = ['down', 'right', 'left', 'up'];
-        this.autoplayInterval = setInterval(() => {
-          if (this.gameOver) {
-            this.stopAutoplay();
-            return;
-          }
-
-          // Corner-heavy priority: Down -> Right -> Left -> Up
-          let moved = false;
-          for (const dir of directions) {
-            if (this.move(dir)) {
-              moved = true;
-              break;
-            }
-          }
-
-          if (!moved) this.stopAutoplay();
-        }, speedMs);
+      startAutoplay(intervalMs = 80) {
+        if (window.solverInstance) {
+          window.solverInstance.start(intervalMs);
+        }
       }
 
       stopAutoplay() {
-        if (this.autoplayInterval) {
-          clearInterval(this.autoplayInterval);
-          this.autoplayInterval = null;
+        if (window.solverInstance) {
+          window.solverInstance.stop(false);
         }
-        this.autoplayBtn.classList.remove('active');
-        this.autoplayBtn.textContent = 'AUTO [A]';
+      }
+
+      handleDirectionalInput(dir, isSolverEvent = false) {
+        if (!isSolverEvent && window.solverInstance && window.solverInstance.isRunning) {
+          window.solverInstance.stop(false);
+        }
+        return this.move(dir, isSolverEvent ? 'solver' : 'manual');
       }
 
       setupInputListeners() {
+        // Solver CustomEvent hooks (SPEC.md contract)
+        window.addEventListener('solver:move', (e) => {
+          const detail = e.detail || {};
+          if (typeof detail.seqId === 'number' && detail.seqId !== this.seqId) return;
+          if (detail.direction) this.move(detail.direction, 'solver');
+        });
+        window.addEventListener('solver:reset', (e) => {
+          const reason = (e.detail && e.detail.reason) || 'api';
+          this.reset(reason);
+        });
+        window.addEventListener('solver:fast-mode', (e) => {
+          this.setFastMode(!!(e.detail && e.detail.enabled));
+        });
+
         // Keyboard Controls
         window.addEventListener('keydown', (e) => {
-          if (e.target.tagName === 'INPUT') return;
+          if (e.target && e.target.tagName === 'INPUT') return;
+          const fromSolver = !!e.isSolverEvent;
           switch (e.key) {
             case 'ArrowUp':
             case 'w':
             case 'W':
               e.preventDefault();
-              this.move('up');
+              this.handleDirectionalInput('up', fromSolver);
               break;
             case 'ArrowDown':
             case 's':
             case 'S':
               e.preventDefault();
-              this.move('down');
+              this.handleDirectionalInput('down', fromSolver);
               break;
             case 'ArrowLeft':
             case 'a':
             case 'A':
               if (e.key === 'a' || e.key === 'A') {
                 if (e.shiftKey) {
+                  e.preventDefault();
                   this.toggleAutoplay();
                   return;
                 }
               }
               e.preventDefault();
-              this.move('left');
+              this.handleDirectionalInput('left', fromSolver);
               break;
             case 'ArrowRight':
             case 'd':
             case 'D':
               e.preventDefault();
-              this.move('right');
+              this.handleDirectionalInput('right', fromSolver);
               break;
             case 'u':
             case 'U':
@@ -939,26 +1232,41 @@
               break;
             case 'r':
             case 'R':
-              this.reset();
+              this.reset('manual');
               break;
             case 'p':
             case 'P':
+              e.preventDefault();
               this.toggleAutoplay();
+              break;
+            case '.':
+              e.preventDefault();
+              if (window.solverInstance) window.solverInstance.step();
+              break;
+            case 'h':
+            case 'H':
+              e.preventDefault();
+              if (window.solverInstance) window.solverInstance.hint();
               break;
           }
         });
 
         // D-Pad Touch / Mouse Buttons
-        document.getElementById('dpad-up').addEventListener('click', () => this.move('up'));
-        document.getElementById('dpad-down').addEventListener('click', () => this.move('down'));
-        document.getElementById('dpad-left').addEventListener('click', () => this.move('left'));
-        document.getElementById('dpad-right').addEventListener('click', () => this.move('right'));
+        document.getElementById('dpad-up').addEventListener('click', () => this.handleDirectionalInput('up', false));
+        document.getElementById('dpad-down').addEventListener('click', () => this.handleDirectionalInput('down', false));
+        document.getElementById('dpad-left').addEventListener('click', () => this.handleDirectionalInput('left', false));
+        document.getElementById('dpad-right').addEventListener('click', () => this.handleDirectionalInput('right', false));
 
         // Control Bar Buttons
-        document.getElementById('btn-reset').addEventListener('click', () => this.reset());
+        document.getElementById('btn-reset').addEventListener('click', () => this.reset('manual'));
         document.getElementById('btn-undo').addEventListener('click', () => this.undo());
         document.getElementById('btn-autoplay').addEventListener('click', () => this.toggleAutoplay());
-        document.getElementById('btn-overlay-restart').addEventListener('click', () => this.reset());
+        document.getElementById('btn-overlay-restart').addEventListener('click', () => this.reset('manual'));
+        if (this.overlayContinueBtn) {
+          this.overlayContinueBtn.addEventListener('click', () => {
+            this.overlayEl.classList.remove('active');
+          });
+        }
 
         // Sound Toggle
         const soundBtn = document.getElementById('btn-sound');
@@ -983,11 +1291,11 @@
           const minSwipe = 30;
 
           if (Math.abs(dx) > Math.abs(dy)) {
-            if (dx > minSwipe) this.move('right');
-            else if (dx < -minSwipe) this.move('left');
+            if (dx > minSwipe) this.handleDirectionalInput('right', false);
+            else if (dx < -minSwipe) this.handleDirectionalInput('left', false);
           } else {
-            if (dy > minSwipe) this.move('down');
-            else if (dy < -minSwipe) this.move('up');
+            if (dy > minSwipe) this.handleDirectionalInput('down', false);
+            else if (dy < -minSwipe) this.handleDirectionalInput('up', false);
           }
           touchStartX = 0;
           touchStartY = 0;
@@ -996,23 +1304,944 @@
 
       // Expose Global Window Hooks for Antigravity Slash Command Automation & Autoplay Testing
       exposeGlobalAPI() {
-        window.startAutoplay = (speed = 80) => this.startAutoplay(speed);
+        window.startAutoplay = (intervalMs = 80) => this.startAutoplay(intervalMs);
         window.stopAutoplay = () => this.stopAutoplay();
-        window.resetGame = () => this.reset();
-        window.getGameState = () => ({
-          board: this.board,
-          score: this.score,
-          bestScore: this.bestScore,
-          gameOver: this.gameOver,
-          gameWon: this.gameWon,
-          isAutoplayRunning: !!this.autoplayInterval
-        });
+        window.resetGame = () => this.reset('manual');
+        window.getGameState = () => this.getSnapshot();
       }
     }
 
-    // Launch game when DOM is ready
+    // --- CORNER-HEAVY EXPECTIMAX AUTOPLAY SOLVER ---
+    const SOLVER_ROW_LEFT = new Uint16Array(65536);
+    const SOLVER_ROW_RIGHT = new Uint16Array(65536);
+    const SOLVER_ROW_SCORE = new Float64Array(65536);
+    const SOLVER_ROW_EMPTY = new Uint8Array(65536);
+    const SOLVER_ROW_MERGES = new Float64Array(65536);
+    const SOLVER_ROW_MONO_RIGHT = new Float64Array(65536);
+    const SOLVER_ROW_MONO_ANY = new Float64Array(65536);
+    const SOLVER_ROW_SUM = new Float64Array(65536);
+    const SOLVER_SNAKE_R0 = new Float64Array(65536);
+    const SOLVER_SNAKE_R1 = new Float64Array(65536);
+    const SOLVER_SNAKE_R2 = new Float64Array(65536);
+    const SOLVER_SNAKE_R3 = new Float64Array(65536);
+
+    class Pixel2048Solver {
+      static tablesInitialized = false;
+      static rowLeftTable = SOLVER_ROW_LEFT;
+      static rowRightTable = SOLVER_ROW_RIGHT;
+      static rowScoreTable = SOLVER_ROW_SCORE;
+      static rowEmptyTable = SOLVER_ROW_EMPTY;
+      static rowMergesTable = SOLVER_ROW_MERGES;
+      static rowMonoRightTable = SOLVER_ROW_MONO_RIGHT;
+      static rowMonoAnyTable = SOLVER_ROW_MONO_ANY;
+      static rowSumTable = SOLVER_ROW_SUM;
+      static snakeRowTables = [SOLVER_SNAKE_R0, SOLVER_SNAKE_R1, SOLVER_SNAKE_R2, SOLVER_SNAKE_R3];
+
+      // Priority order strictly favors DOWN and RIGHT to anchor max tiles in bottom-right (3, 3)
+      static PRIORITY_DIRS = ['down', 'right', 'left', 'up'];
+      static KEY_MAP = {
+        down:  { key: 'ArrowDown',  code: 'ArrowDown',  keyCode: 40 },
+        right: { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39 },
+        left:  { key: 'ArrowLeft',  code: 'ArrowLeft',  keyCode: 37 },
+        up:    { key: 'ArrowUp',    code: 'ArrowUp',    keyCode: 38 }
+      };
+      static DIR_ARROWS = {
+        down: '▼ DOWN',
+        right: '► RIGHT',
+        left: '◄ LEFT',
+        up: '▲ UP'
+      };
+
+      static ensureTables() {
+        if (Pixel2048Solver.tablesInitialized) return;
+
+        // Bottom-right snake positional powers (highest weight 15 at row=3, col=3)
+        const snakePowers = [
+          [3, 2, 1, 0],
+          [4, 5, 6, 7],
+          [11, 10, 9, 8],
+          [12, 13, 14, 15]
+        ];
+        const snakeBase = 3.2;
+        const snakeWeights = snakePowers.map(row => row.map(p => Math.pow(snakeBase, p)));
+
+        const {
+          rowLeftTable,
+          rowRightTable,
+          rowScoreTable,
+          rowEmptyTable,
+          rowMergesTable,
+          rowMonoRightTable,
+          rowMonoAnyTable,
+          rowSumTable,
+          snakeRowTables
+        } = Pixel2048Solver;
+
+        for (let row = 0; row < 65536; row++) {
+          const c0 = (row >> 12) & 0xf;
+          const c1 = (row >> 8) & 0xf;
+          const c2 = (row >> 4) & 0xf;
+          const c3 = row & 0xf;
+          const line = [c0, c1, c2, c3];
+
+          let sum = 0;
+          let empty = 0;
+          let merges = 0;
+          let prev = 0;
+          let counter = 0;
+
+          for (let i = 0; i < 4; i++) {
+            const rank = line[i];
+            sum += Math.pow(rank, 3.5);
+            if (rank === 0) {
+              empty++;
+            } else {
+              if (prev === rank) {
+                counter++;
+              } else if (counter > 0) {
+                merges += 1 + counter;
+                counter = 0;
+              }
+              prev = rank;
+            }
+          }
+          if (counter > 0) merges += 1 + counter;
+
+          // Directional monotonicity: rowMonoRightTable penalizes left > right inversions
+          // so larger tiles are pushed rightward (towards col 3) and downward (towards row 3)
+          let monoLeft = 0;
+          let monoRight = 0;
+          for (let i = 1; i < 4; i++) {
+            const a = line[i - 1] ? Math.pow(line[i - 1], 4.0) : 0;
+            const b = line[i] ? Math.pow(line[i], 4.0) : 0;
+            if (a > b) monoRight += a - b;
+            else if (b > a) monoLeft += b - a;
+          }
+
+          rowEmptyTable[row] = empty;
+          rowMergesTable[row] = merges;
+          rowSumTable[row] = sum;
+          rowMonoRightTable[row] = monoRight;
+          rowMonoAnyTable[row] = Math.min(monoLeft, monoRight);
+
+          for (let r = 0; r < 4; r++) {
+            let s = 0;
+            for (let c = 0; c < 4; c++) {
+              const rank = line[c];
+              if (rank > 0) s += (1 << rank) * snakeWeights[r][c];
+            }
+            snakeRowTables[r][row] = s;
+          }
+
+          // Simulate 2048 slide & merge to the left
+          const moved = [c0, c1, c2, c3];
+          let score = 0;
+          for (let i = 0; i < 3; i++) {
+            let j = i + 1;
+            while (j < 4 && moved[j] === 0) j++;
+            if (j === 4) break;
+            if (moved[i] === 0) {
+              moved[i] = moved[j];
+              moved[j] = 0;
+              i--;
+            } else if (moved[i] === moved[j]) {
+              if (moved[i] !== 15) moved[i]++;
+              moved[j] = 0;
+              score += (1 << moved[i]);
+            }
+          }
+
+          const resultLeft = (moved[0] << 12) | (moved[1] << 8) | (moved[2] << 4) | moved[3];
+          const revRow = (c3 << 12) | (c2 << 8) | (c1 << 4) | c0;
+          const revRes = (moved[3] << 12) | (moved[2] << 8) | (moved[1] << 4) | moved[0];
+
+          rowLeftTable[row] = resultLeft;
+          rowRightTable[revRow] = revRes;
+          rowScoreTable[row] = score;
+        }
+
+        Pixel2048Solver.tablesInitialized = true;
+      }
+
+      constructor(game = null) {
+        Pixel2048Solver.ensureTables();
+        this.game = game;
+        this.isRunning = false;
+        this.intervalMs = 80;
+        this.speedTier = 'watch';
+        this.stopAt2048 = false;
+        this.autoLoop = false;
+        this.timerId = null;
+        this.rafId = null;
+        this.loopRestartTimer = null;
+
+        // Zero-allocation 65,536-entry transposition table
+        this.ttBits = 16;
+        const ttSize = 1 << this.ttBits;
+        this.ttKeyHi = new Uint32Array(ttSize);
+        this.ttKeyLo = new Uint32Array(ttSize);
+        this.ttStamp = new Uint32Array(ttSize);
+        this.ttVal = new Float64Array(ttSize);
+        this.ttGen = 1;
+        this.nodesEvaluated = 0;
+
+        // Session benchmark stats
+        this.stats = {
+          runs: 0,
+          wins2048: 0,
+          peakTile: 0,
+          totalScore: 0,
+          aiBestScore: parseInt(localStorage.getItem('pixel2048_ai_best') || '0', 10)
+        };
+        this.runRecorded = false;
+
+        this.bindHUD();
+        this.bindGameEvents();
+        this.syncUI('idle');
+      }
+
+      // Read current 4x4 tile values directly from live DOM .tile elements
+      readBoard() {
+        const board = [
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0],
+          [0, 0, 0, 0]
+        ];
+
+        const container = typeof document !== 'undefined'
+          ? document.getElementById('tiles-container')
+          : null;
+
+        if (container) {
+          const tileEls = container.querySelectorAll('.tile');
+          let foundAny = false;
+          tileEls.forEach((el) => {
+            if (el.dataset.toRemove === 'true' || el.style.zIndex === '5') return;
+            const cls = el.className || '';
+            const rowMatch = cls.match(/tile-row-([1-4])/);
+            const colMatch = cls.match(/tile-col-([1-4])/);
+            if (!rowMatch || !colMatch) return;
+
+            const r = parseInt(rowMatch[1], 10) - 1;
+            const c = parseInt(colMatch[1], 10) - 1;
+            const val = parseInt(el.textContent, 10) || 0;
+            if (val > board[r][c]) {
+              board[r][c] = val;
+              foundAny = true;
+            }
+          });
+          if (foundAny) return board;
+        }
+
+        // Fallback when called headlessly without rendered DOM tiles
+        if (typeof window !== 'undefined' && typeof window.getGameState === 'function') {
+          const state = window.getGameState();
+          if (state && Array.isArray(state.board)) {
+            return state.board.map(row => row.slice());
+          }
+        }
+        return board;
+      }
+
+      // Encode 4x4 matrix of tile values into four 16-bit nybble rows
+      encodeBoard(board) {
+        const rows = [0, 0, 0, 0];
+        for (let r = 0; r < 4; r++) {
+          let rowBits = 0;
+          for (let c = 0; c < 4; c++) {
+            const val = board[r][c] || 0;
+            const exp = val > 0 ? Math.min(15, Math.round(Math.log2(val))) : 0;
+            rowBits = (rowBits << 4) | exp;
+          }
+          rows[r] = rowBits;
+        }
+        return rows;
+      }
+
+      static transpose(r0, r1, r2, r3) {
+        return [
+          (r0 & 0xf000) | ((r1 & 0xf000) >> 4) | ((r2 & 0xf000) >> 8) | ((r3 & 0xf000) >> 12),
+          ((r0 & 0x0f00) << 4) | (r1 & 0x0f00) | ((r2 & 0x0f00) >> 4) | ((r3 & 0x0f00) >> 8),
+          ((r0 & 0x00f0) << 8) | ((r1 & 0x00f0) << 4) | (r2 & 0x00f0) | ((r3 & 0x00f0) >> 4),
+          ((r0 & 0x000f) << 12) | ((r1 & 0x000f) << 8) | ((r2 & 0x000f) << 4) | (r3 & 0x000f)
+        ];
+      }
+
+      static executeMoveRows(dir, r0, r1, r2, r3) {
+        if (dir === 'left') {
+          return [SOLVER_ROW_LEFT[r0], SOLVER_ROW_LEFT[r1], SOLVER_ROW_LEFT[r2], SOLVER_ROW_LEFT[r3]];
+        }
+        if (dir === 'right') {
+          return [SOLVER_ROW_RIGHT[r0], SOLVER_ROW_RIGHT[r1], SOLVER_ROW_RIGHT[r2], SOLVER_ROW_RIGHT[r3]];
+        }
+        const [c0, c1, c2, c3] = Pixel2048Solver.transpose(r0, r1, r2, r3);
+        if (dir === 'up') {
+          return Pixel2048Solver.transpose(
+            SOLVER_ROW_LEFT[c0], SOLVER_ROW_LEFT[c1], SOLVER_ROW_LEFT[c2], SOLVER_ROW_LEFT[c3]
+          );
+        }
+        return Pixel2048Solver.transpose(
+          SOLVER_ROW_RIGHT[c0], SOLVER_ROW_RIGHT[c1], SOLVER_ROW_RIGHT[c2], SOLVER_ROW_RIGHT[c3]
+        );
+      }
+
+      evalRows(r0, r1, r2, r3) {
+        const c0 = (r0 & 0xf000) | ((r1 & 0xf000) >> 4) | ((r2 & 0xf000) >> 8) | ((r3 & 0xf000) >> 12);
+        const c1 = ((r0 & 0x0f00) << 4) | (r1 & 0x0f00) | ((r2 & 0x0f00) >> 4) | ((r3 & 0x0f00) >> 8);
+        const c2 = ((r0 & 0x00f0) << 8) | ((r1 & 0x00f0) << 4) | (r2 & 0x00f0) | ((r3 & 0x00f0) >> 4);
+        const c3 = ((r0 & 0x000f) << 12) | ((r1 & 0x000f) << 8) | ((r2 & 0x000f) << 4) | (r3 & 0x000f);
+
+        const empty = SOLVER_ROW_EMPTY[r0] + SOLVER_ROW_EMPTY[r1] + SOLVER_ROW_EMPTY[r2] + SOLVER_ROW_EMPTY[r3];
+        const merges =
+          SOLVER_ROW_MERGES[r0] + SOLVER_ROW_MERGES[r1] + SOLVER_ROW_MERGES[r2] + SOLVER_ROW_MERGES[r3] +
+          SOLVER_ROW_MERGES[c0] + SOLVER_ROW_MERGES[c1] + SOLVER_ROW_MERGES[c2] + SOLVER_ROW_MERGES[c3];
+        const sum = SOLVER_ROW_SUM[r0] + SOLVER_ROW_SUM[r1] + SOLVER_ROW_SUM[r2] + SOLVER_ROW_SUM[r3];
+
+        const snakeH =
+          SOLVER_SNAKE_R0[r0] + SOLVER_SNAKE_R1[r1] + SOLVER_SNAKE_R2[r2] + SOLVER_SNAKE_R3[r3];
+        const snakeV =
+          SOLVER_SNAKE_R0[c0] + SOLVER_SNAKE_R1[c1] + SOLVER_SNAKE_R2[c2] + SOLVER_SNAKE_R3[c3];
+        const snakeScore = snakeH >= snakeV ? snakeH : snakeV;
+
+        const monoPenalty =
+          SOLVER_ROW_MONO_ANY[r0] + SOLVER_ROW_MONO_ANY[r1] + SOLVER_ROW_MONO_RIGHT[r2] * 1.2 + SOLVER_ROW_MONO_RIGHT[r3] * 2.0 +
+          SOLVER_ROW_MONO_ANY[c0] + SOLVER_ROW_MONO_ANY[c1] + SOLVER_ROW_MONO_RIGHT[c2] * 1.2 + SOLVER_ROW_MONO_RIGHT[c3] * 2.0;
+
+        return (
+          200000.0 +
+          snakeScore * 0.002 +
+          empty * 270.0 +
+          merges * 700.0 -
+          monoPenalty * 47.0 -
+          sum * 11.0
+        );
+      }
+
+      scoreMoveNode(r0, r1, r2, r3, depth, cprob) {
+        let best = -Infinity;
+
+        const c0 = (r0 & 0xf000) | ((r1 & 0xf000) >> 4) | ((r2 & 0xf000) >> 8) | ((r3 & 0xf000) >> 12);
+        const c1 = ((r0 & 0x0f00) << 4) | (r1 & 0x0f00) | ((r2 & 0x0f00) >> 4) | ((r3 & 0x0f00) >> 8);
+        const c2 = ((r0 & 0x00f0) << 8) | ((r1 & 0x00f0) << 4) | (r2 & 0x00f0) | ((r3 & 0x00f0) >> 4);
+        const c3 = ((r0 & 0x000f) << 12) | ((r1 & 0x000f) << 8) | ((r2 & 0x000f) << 4) | (r3 & 0x000f);
+
+        // 1. DOWN (highest priority)
+        const dc0 = SOLVER_ROW_RIGHT[c0], dc1 = SOLVER_ROW_RIGHT[c1], dc2 = SOLVER_ROW_RIGHT[c2], dc3 = SOLVER_ROW_RIGHT[c3];
+        if (dc0 !== c0 || dc1 !== c1 || dc2 !== c2 || dc3 !== c3) {
+          const nr0 = (dc0 & 0xf000) | ((dc1 & 0xf000) >> 4) | ((dc2 & 0xf000) >> 8) | ((dc3 & 0xf000) >> 12);
+          const nr1 = ((dc0 & 0x0f00) << 4) | (dc1 & 0x0f00) | ((dc2 & 0x0f00) >> 4) | ((dc3 & 0x0f00) >> 8);
+          const nr2 = ((dc0 & 0x00f0) << 8) | ((dc1 & 0x00f0) << 4) | (dc2 & 0x00f0) | ((dc3 & 0x00f0) >> 4);
+          const nr3 = ((dc0 & 0x000f) << 12) | ((dc1 & 0x000f) << 8) | ((dc2 & 0x000f) << 4) | (dc3 & 0x000f);
+          const s = this.scoreChanceNode(nr0, nr1, nr2, nr3, depth, cprob);
+          if (s > best) best = s;
+        }
+
+        // 2. RIGHT (second priority)
+        const rr0 = SOLVER_ROW_RIGHT[r0], rr1 = SOLVER_ROW_RIGHT[r1], rr2 = SOLVER_ROW_RIGHT[r2], rr3 = SOLVER_ROW_RIGHT[r3];
+        if (rr0 !== r0 || rr1 !== r1 || rr2 !== r2 || rr3 !== r3) {
+          const s = this.scoreChanceNode(rr0, rr1, rr2, rr3, depth, cprob);
+          if (s > best) best = s;
+        }
+
+        // 3. LEFT
+        const lr0 = SOLVER_ROW_LEFT[r0], lr1 = SOLVER_ROW_LEFT[r1], lr2 = SOLVER_ROW_LEFT[r2], lr3 = SOLVER_ROW_LEFT[r3];
+        if (lr0 !== r0 || lr1 !== r1 || lr2 !== r2 || lr3 !== r3) {
+          const s = this.scoreChanceNode(lr0, lr1, lr2, lr3, depth, cprob);
+          if (s > best) best = s;
+        }
+
+        // 4. UP
+        const uc0 = SOLVER_ROW_LEFT[c0], uc1 = SOLVER_ROW_LEFT[c1], uc2 = SOLVER_ROW_LEFT[c2], uc3 = SOLVER_ROW_LEFT[c3];
+        if (uc0 !== c0 || uc1 !== c1 || uc2 !== c2 || uc3 !== c3) {
+          const nr0 = (uc0 & 0xf000) | ((uc1 & 0xf000) >> 4) | ((uc2 & 0xf000) >> 8) | ((uc3 & 0xf000) >> 12);
+          const nr1 = ((uc0 & 0x0f00) << 4) | (uc1 & 0x0f00) | ((uc2 & 0x0f00) >> 4) | ((uc3 & 0x0f00) >> 8);
+          const nr2 = ((uc0 & 0x00f0) << 8) | ((uc1 & 0x00f0) << 4) | (uc2 & 0x00f0) | ((uc3 & 0x00f0) >> 4);
+          const nr3 = ((uc0 & 0x000f) << 12) | ((uc1 & 0x000f) << 8) | ((uc2 & 0x000f) << 4) | (uc3 & 0x000f);
+          const s = this.scoreChanceNode(nr0, nr1, nr2, nr3, depth, cprob);
+          if (s > best) best = s;
+        }
+
+        return best === -Infinity ? -1e9 : best;
+      }
+
+      scoreChanceNode(r0, r1, r2, r3, depth, cprob) {
+        if (cprob < 0.0002 || depth <= 0) {
+          this.nodesEvaluated++;
+          return this.evalRows(r0, r1, r2, r3);
+        }
+
+        const keyHi = ((r0 << 16) | r1) >>> 0;
+        const keyLo = ((r2 << 16) | r3) >>> 0;
+        const idx = (Math.imul(keyHi, 0x9e3779b1) ^ Math.imul(keyLo, 0x85ebca6b)) >>> (32 - this.ttBits);
+
+        const stamp = this.ttStamp[idx];
+        if (
+          (stamp >>> 4) === this.ttGen &&
+          (stamp & 0xf) >= depth &&
+          this.ttKeyHi[idx] === keyHi &&
+          this.ttKeyLo[idx] === keyLo
+        ) {
+          return this.ttVal[idx];
+        }
+
+        const empty =
+          SOLVER_ROW_EMPTY[r0] +
+          SOLVER_ROW_EMPTY[r1] +
+          SOLVER_ROW_EMPTY[r2] +
+          SOLVER_ROW_EMPTY[r3];
+        if (empty === 0) return this.scoreMoveNode(r0, r1, r2, r3, depth, cprob);
+
+        const pCell = cprob / empty;
+        let total = 0;
+
+        for (let shift = 12; shift >= 0; shift -= 4) {
+          if (((r0 >> shift) & 0xf) === 0) {
+            total += 0.9 * this.scoreMoveNode(r0 | (1 << shift), r1, r2, r3, depth - 1, pCell * 0.9);
+            total += 0.1 * this.scoreMoveNode(r0 | (2 << shift), r1, r2, r3, depth - 1, pCell * 0.1);
+          }
+          if (((r1 >> shift) & 0xf) === 0) {
+            total += 0.9 * this.scoreMoveNode(r0, r1 | (1 << shift), r2, r3, depth - 1, pCell * 0.9);
+            total += 0.1 * this.scoreMoveNode(r0, r1 | (2 << shift), r2, r3, depth - 1, pCell * 0.1);
+          }
+          if (((r2 >> shift) & 0xf) === 0) {
+            total += 0.9 * this.scoreMoveNode(r0, r1, r2 | (1 << shift), r3, depth - 1, pCell * 0.9);
+            total += 0.1 * this.scoreMoveNode(r0, r1, r2 | (2 << shift), r3, depth - 1, pCell * 0.1);
+          }
+          if (((r3 >> shift) & 0xf) === 0) {
+            total += 0.9 * this.scoreMoveNode(r0, r1, r2, r3 | (1 << shift), depth - 1, pCell * 0.9);
+            total += 0.1 * this.scoreMoveNode(r0, r1, r2, r3 | (2 << shift), depth - 1, pCell * 0.1);
+          }
+        }
+
+        const res = total / empty;
+        this.ttKeyHi[idx] = keyHi;
+        this.ttKeyLo[idx] = keyLo;
+        this.ttStamp[idx] = (this.ttGen << 4) | depth;
+        this.ttVal[idx] = res;
+        return res;
+      }
+
+      countDistinctTiles(r0, r1, r2, r3) {
+        let mask = 0;
+        const rows = [r0, r1, r2, r3];
+        for (let i = 0; i < 4; i++) {
+          const row = rows[i];
+          mask |=
+            (1 << ((row >> 12) & 0xf)) |
+            (1 << ((row >> 8) & 0xf)) |
+            (1 << ((row >> 4) & 0xf)) |
+            (1 << (row & 0xf));
+        }
+        mask &= ~1;
+        let count = 0;
+        while (mask) {
+          mask &= mask - 1;
+          count++;
+        }
+        return count;
+      }
+
+      // Evaluate current or provided 4x4 board and return optimal move + telemetry
+      evaluate(boardInput = null) {
+        const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        const board = boardInput || this.readBoard();
+        const [r0, r1, r2, r3] = this.encodeBoard(board);
+
+        this.ttGen = (this.ttGen + 1) & 0x07ffffff;
+        if (this.ttGen === 0) {
+          this.ttStamp.fill(0);
+          this.ttGen = 1;
+        }
+        this.nodesEvaluated = 0;
+
+        const empty =
+          Pixel2048Solver.rowEmptyTable[r0] +
+          Pixel2048Solver.rowEmptyTable[r1] +
+          Pixel2048Solver.rowEmptyTable[r2] +
+          Pixel2048Solver.rowEmptyTable[r3];
+        const distinct = this.countDistinctTiles(r0, r1, r2, r3);
+        const depth = empty >= 7
+          ? 3
+          : empty >= 4
+            ? Math.min(4, Math.max(3, distinct - 2))
+            : Math.min(5, Math.max(4, distinct - 2));
+
+        const directionScores = { down: null, right: null, left: null, up: null };
+        let bestMove = null;
+        let bestScore = -Infinity;
+
+        for (let i = 0; i < 4; i++) {
+          const dir = Pixel2048Solver.PRIORITY_DIRS[i];
+          const [nr0, nr1, nr2, nr3] = Pixel2048Solver.executeMoveRows(dir, r0, r1, r2, r3);
+          if (nr0 !== r0 || nr1 !== r1 || nr2 !== r2 || nr3 !== r3) {
+            // Explicit priority bias favoring DOWN and RIGHT to lock max tiles in bottom-right
+            const priorityBias = dir === 'down' ? 2.5 : dir === 'right' ? 2.0 : 0.0;
+            const score = this.scoreChanceNode(nr0, nr1, nr2, nr3, depth - 1, 1.0) + priorityBias;
+            directionScores[dir] = score;
+            if (score > bestScore) {
+              bestScore = score;
+              bestMove = dir;
+            }
+          }
+        }
+
+        const elapsedMs = Math.max(0.05, (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0);
+        return {
+          bestMove,
+          directionScores,
+          depth,
+          nodesEvaluated: this.nodesEvaluated,
+          elapsedMs
+        };
+      }
+
+      chooseBestMove(boardInput = null) {
+        return this.evaluate(boardInput).bestMove;
+      }
+
+      // Dispatch synthetic KeyboardEvent on window to execute movement
+      dispatchMove(direction) {
+        const spec = Pixel2048Solver.KEY_MAP[direction];
+        if (!spec || typeof window === 'undefined') return false;
+
+        const event = new KeyboardEvent('keydown', {
+          key: spec.key,
+          code: spec.code,
+          keyCode: spec.keyCode,
+          which: spec.keyCode,
+          bubbles: true,
+          cancelable: true
+        });
+        Object.defineProperty(event, 'isSolverEvent', { value: true, enumerable: false });
+        window.dispatchEvent(event);
+        return true;
+      }
+
+      emitEval(evalData, mode) {
+        const seqId = this.game ? this.game.seqId : 0;
+        window.dispatchEvent(new CustomEvent('solver:eval', {
+          detail: {
+            seqId,
+            bestMove: evalData.bestMove,
+            directionScores: evalData.directionScores,
+            depth: evalData.depth,
+            nodesEvaluated: evalData.nodesEvaluated,
+            elapsedMs: evalData.elapsedMs,
+            mode
+          }
+        }));
+        this.updateHUDTelemetry(evalData, mode);
+      }
+
+      executeStep(mode = 'auto') {
+        if (!this.game || this.game.gameOver) {
+          if (!this.autoLoop) this.stop(false);
+          return null;
+        }
+
+        const evalData = this.evaluate();
+        this.emitEval(evalData, mode);
+
+        if (!evalData.bestMove) {
+          if (!this.autoLoop) this.stop(false);
+          return null;
+        }
+
+        this.dispatchMove(evalData.bestMove);
+        return evalData.bestMove;
+      }
+
+      clearTimers() {
+        if (this.timerId !== null) {
+          clearInterval(this.timerId);
+          this.timerId = null;
+        }
+        if (this.rafId !== null) {
+          cancelAnimationFrame(this.rafId);
+          this.rafId = null;
+        }
+        if (this.loopRestartTimer !== null) {
+          clearTimeout(this.loopRestartTimer);
+          this.loopRestartTimer = null;
+        }
+      }
+
+      start(intervalOrOptions = null) {
+        if (intervalOrOptions && typeof intervalOrOptions === 'object') {
+          if (intervalOrOptions.speed) this.setSpeed(intervalOrOptions.speed, false);
+          if (typeof intervalOrOptions.stopAt2048 === 'boolean') this.stopAt2048 = intervalOrOptions.stopAt2048;
+          if (typeof intervalOrOptions.autoLoop === 'boolean') this.autoLoop = intervalOrOptions.autoLoop;
+        } else if (typeof intervalOrOptions === 'number' && !Number.isNaN(intervalOrOptions)) {
+          this.intervalMs = Math.max(0, intervalOrOptions);
+          if (this.intervalMs <= 16) this.speedTier = 'turbo';
+          else if (this.intervalMs <= 70) this.speedTier = 'fast';
+          else this.speedTier = 'watch';
+        } else if (intervalOrOptions === null || intervalOrOptions === undefined) {
+          if (this.speedTier === 'turbo') this.intervalMs = 0;
+          else if (this.speedTier === 'fast') this.intervalMs = 40;
+          else if (!this.intervalMs) this.intervalMs = 80;
+        }
+
+        this.clearTimers();
+
+        if (this.game && this.game.gameOver) {
+          if (this.autoLoop) {
+            this.game.reset('auto-loop');
+          } else {
+            this.stop(false);
+            return;
+          }
+        } else if (this.game && this.game.overlayEl && !this.game.gameOver && !this.stopAt2048) {
+          this.game.overlayEl.classList.remove('active');
+        }
+
+        this.isRunning = true;
+        const useFastMode = this.speedTier === 'fast' || this.speedTier === 'turbo' || this.intervalMs <= 70;
+        window.dispatchEvent(new CustomEvent('solver:fast-mode', { detail: { enabled: useFastMode } }));
+
+        this.syncUI('running');
+
+        if (this.speedTier === 'turbo' || this.intervalMs <= 16) {
+          const loop = () => {
+            if (!this.isRunning) return;
+            this.executeStep('auto');
+            if (this.isRunning) {
+              this.rafId = requestAnimationFrame(loop);
+            }
+          };
+          this.rafId = requestAnimationFrame(loop);
+        } else {
+          this.timerId = setInterval(() => {
+            if (!this.isRunning) return;
+            this.executeStep('auto');
+          }, this.intervalMs);
+        }
+      }
+
+      stop(keepAutoLoop = false) {
+        this.isRunning = false;
+        this.clearTimers();
+        if (!keepAutoLoop) {
+          // Restore smooth CSS transitions and standard SFX
+          window.dispatchEvent(new CustomEvent('solver:fast-mode', { detail: { enabled: false } }));
+        }
+        this.syncUI('idle');
+      }
+
+      toggle(intervalMs = null) {
+        if (this.isRunning) {
+          this.stop(false);
+        } else {
+          this.start(intervalMs);
+        }
+      }
+
+      async step() {
+        if (this.isRunning) {
+          this.stop(false);
+        }
+        const dir = this.executeStep('step');
+        this.syncUI('idle');
+        return dir;
+      }
+
+      async hint() {
+        if (this.isRunning) {
+          this.stop(false);
+        }
+        const evalData = this.evaluate();
+        this.emitEval(evalData, 'hint');
+        this.syncUI('hint');
+        return {
+          bestMove: evalData.bestMove,
+          directionScores: evalData.directionScores
+        };
+      }
+
+      setSpeed(speed, restartIfRunning = true) {
+        this.speedTier = speed;
+        if (speed === 'turbo') this.intervalMs = 0;
+        else if (speed === 'fast') this.intervalMs = 40;
+        else this.intervalMs = 80;
+
+        if (restartIfRunning && this.isRunning) {
+          this.start();
+        } else {
+          this.syncUI(this.isRunning ? 'running' : 'idle');
+        }
+      }
+
+      recordCompletedRun(state) {
+        if (this.runRecorded) return;
+        this.runRecorded = true;
+
+        let maxTile = 0;
+        for (let r = 0; r < 4; r++) {
+          for (let c = 0; c < 4; c++) {
+            if (state.board[r][c] > maxTile) maxTile = state.board[r][c];
+          }
+        }
+
+        this.stats.runs++;
+        if (maxTile >= 2048) this.stats.wins2048++;
+        if (maxTile > this.stats.peakTile) this.stats.peakTile = maxTile;
+        this.stats.totalScore += state.score;
+        if (state.aiBestScore > this.stats.aiBestScore) {
+          this.stats.aiBestScore = state.aiBestScore;
+        }
+
+        window.dispatchEvent(new CustomEvent('solver:stats', { detail: this.getStats() }));
+        this.updateHUDStats();
+      }
+
+      getStats() {
+        const avgScore = this.stats.runs > 0 ? Math.round(this.stats.totalScore / this.stats.runs) : 0;
+        const winRate = this.stats.runs > 0 ? Math.round((this.stats.wins2048 / this.stats.runs) * 100) : 0;
+        return {
+          ...this.stats,
+          avgScore,
+          winRate
+        };
+      }
+
+      resetStats() {
+        this.stats.runs = 0;
+        this.stats.wins2048 = 0;
+        this.stats.peakTile = 0;
+        this.stats.totalScore = 0;
+        window.dispatchEvent(new CustomEvent('solver:stats', { detail: this.getStats() }));
+        this.updateHUDStats();
+      }
+
+      bindGameEvents() {
+        window.addEventListener('game:reset', () => {
+          this.runRecorded = false;
+          if (!this.isRunning) this.syncUI('idle');
+        });
+
+        window.addEventListener('game:statechange', (e) => {
+          const state = e.detail && e.detail.state;
+          if (state) {
+            if (state.aiBestScore > this.stats.aiBestScore) {
+              this.stats.aiBestScore = state.aiBestScore;
+            }
+            let maxTile = 0;
+            for (let r = 0; r < 4; r++) {
+              for (let c = 0; c < 4; c++) {
+                if (state.board[r][c] > maxTile) maxTile = state.board[r][c];
+              }
+            }
+            if (state.isAiAssisted && maxTile > this.stats.peakTile) {
+              this.stats.peakTile = maxTile;
+            }
+            this.updateHUDStats();
+          }
+          if (!this.isRunning && e.detail && e.detail.source === 'manual') {
+            const statusEl = document.getElementById('hud-status');
+            if (statusEl && statusEl.textContent === 'HINT') {
+              this.syncUI('idle');
+            }
+          }
+        });
+
+        window.addEventListener('game:win', (e) => {
+          const state = e.detail && e.detail.state;
+          if (this.isRunning && this.stopAt2048) {
+            if (state && state.isAiAssisted) this.recordCompletedRun(state);
+            if (this.autoLoop) {
+              this.clearTimers();
+              this.loopRestartTimer = setTimeout(() => {
+                if (!this.isRunning) return;
+                window.dispatchEvent(new CustomEvent('solver:reset', { detail: { reason: 'auto-loop' } }));
+                this.start();
+              }, 400);
+            } else {
+              this.stop(false);
+            }
+          }
+        });
+
+        window.addEventListener('game:gameover', (e) => {
+          const state = e.detail && e.detail.state;
+          if (state && state.isAiAssisted) {
+            this.recordCompletedRun(state);
+          }
+          if (this.isRunning && this.autoLoop) {
+            this.clearTimers();
+            this.loopRestartTimer = setTimeout(() => {
+              if (!this.isRunning) return;
+              window.dispatchEvent(new CustomEvent('solver:reset', { detail: { reason: 'auto-loop' } }));
+              this.start();
+            }, 400);
+          } else if (this.isRunning) {
+            this.stop(false);
+          }
+        });
+      }
+
+      bindHUD() {
+        const stepBtn = document.getElementById('btn-solver-step');
+        const hintBtn = document.getElementById('btn-solver-hint');
+        const watchBtn = document.getElementById('btn-speed-watch');
+        const fastBtn = document.getElementById('btn-speed-fast');
+        const turboBtn = document.getElementById('btn-speed-turbo');
+        const capBtn = document.getElementById('btn-toggle-cap');
+        const loopBtn = document.getElementById('btn-toggle-loop');
+        const clrBtn = document.getElementById('btn-reset-stats');
+
+        if (stepBtn) stepBtn.addEventListener('click', () => this.step());
+        if (hintBtn) hintBtn.addEventListener('click', () => this.hint());
+        if (watchBtn) watchBtn.addEventListener('click', () => this.setSpeed('watch'));
+        if (fastBtn) fastBtn.addEventListener('click', () => this.setSpeed('fast'));
+        if (turboBtn) turboBtn.addEventListener('click', () => this.setSpeed('turbo'));
+        if (capBtn) {
+          capBtn.addEventListener('click', () => {
+            this.stopAt2048 = !this.stopAt2048;
+            this.syncUI(this.isRunning ? 'running' : 'idle');
+          });
+        }
+        if (loopBtn) {
+          loopBtn.addEventListener('click', () => {
+            this.autoLoop = !this.autoLoop;
+            this.syncUI(this.isRunning ? 'running' : 'idle');
+          });
+        }
+        if (clrBtn) clrBtn.addEventListener('click', () => this.resetStats());
+      }
+
+      syncUI(mode = 'idle') {
+        const autoplayBtn = document.getElementById('btn-autoplay');
+        if (autoplayBtn) {
+          if (this.isRunning) {
+            autoplayBtn.classList.add('active');
+            autoplayBtn.textContent = 'STOP [A]';
+          } else {
+            autoplayBtn.classList.remove('active');
+            autoplayBtn.textContent = 'AUTO [A]';
+          }
+        }
+
+        const statusEl = document.getElementById('hud-status');
+        if (statusEl) {
+          if (this.isRunning) {
+            statusEl.textContent = 'RUN';
+            statusEl.className = 'solver-badge running';
+          } else if (mode === 'hint') {
+            statusEl.textContent = 'HINT';
+            statusEl.className = 'solver-badge hint';
+          } else {
+            statusEl.textContent = 'IDLE';
+            statusEl.className = 'solver-badge';
+          }
+        }
+
+        ['watch', 'fast', 'turbo'].forEach((tier) => {
+          const el = document.getElementById(`btn-speed-${tier}`);
+          if (el) el.classList.toggle('active', this.speedTier === tier);
+        });
+
+        const capBtn = document.getElementById('btn-toggle-cap');
+        if (capBtn) {
+          capBtn.textContent = `2048 CAP: ${this.stopAt2048 ? 'ON' : 'OFF'}`;
+          capBtn.classList.toggle('active', this.stopAt2048);
+        }
+
+        const loopBtn = document.getElementById('btn-toggle-loop');
+        if (loopBtn) {
+          loopBtn.textContent = `AUTO-LOOP: ${this.autoLoop ? 'ON' : 'OFF'}`;
+          loopBtn.classList.toggle('active', this.autoLoop);
+        }
+
+        this.updateHUDStats();
+
+        window.dispatchEvent(new CustomEvent('solver:status', {
+          detail: {
+            status: this.isRunning ? 'running' : 'idle',
+            speed: this.speedTier,
+            stopAt2048: this.stopAt2048,
+            autoLoop: this.autoLoop
+          }
+        }));
+      }
+
+      updateHUDTelemetry(evalData, mode) {
+        const bestEl = document.getElementById('hud-best-move');
+        const depthEl = document.getElementById('hud-depth');
+        const speedEl = document.getElementById('hud-throughput');
+        const dirsEl = document.getElementById('hud-dir-scores');
+
+        if (bestEl) {
+          bestEl.textContent = evalData.bestMove ? Pixel2048Solver.DIR_ARROWS[evalData.bestMove] : 'NONE';
+          bestEl.className = mode === 'hint' ? 'telemetry-val blink' : 'telemetry-val';
+        }
+        if (depthEl) {
+          depthEl.textContent = `D${evalData.depth}`;
+        }
+        if (speedEl) {
+          const knps = (evalData.nodesEvaluated / Math.max(0.1, evalData.elapsedMs)).toFixed(1);
+          speedEl.textContent = `${knps}kN/s`;
+        }
+        if (dirsEl) {
+          const scores = evalData.directionScores;
+          const validVals = Object.values(scores).filter(v => v !== null);
+          const minV = validVals.length ? Math.min(...validVals) : 0;
+          const maxV = validVals.length ? Math.max(...validVals) : 1;
+          const span = Math.max(1, maxV - minV);
+
+          const labels = { down: '▼D', right: '►R', left: '◄L', up: '▲U' };
+          ['down', 'right', 'left', 'up'].forEach((dir) => {
+            const el = dirsEl.querySelector(`[data-dir="${dir}"]`);
+            if (!el) return;
+            if (scores[dir] === null) {
+              el.textContent = `${labels[dir]}:--`;
+              el.className = '';
+            } else {
+              const norm = validVals.length === 1 ? 99 : Math.round(((scores[dir] - minV) / span) * 99);
+              el.textContent = `${labels[dir]}:${norm}`;
+              el.className = dir === evalData.bestMove ? 'best' : '';
+            }
+          });
+        }
+      }
+
+      updateHUDStats() {
+        const aiBestEl = document.getElementById('hud-ai-best');
+        const winrateEl = document.getElementById('hud-winrate');
+        const peakEl = document.getElementById('hud-peak');
+
+        if (aiBestEl) aiBestEl.textContent = this.stats.aiBestScore;
+        if (winrateEl) {
+          const s = this.getStats();
+          winrateEl.textContent = s.runs > 0 ? `${s.runs} / ${s.winRate}%` : '0 / --';
+        }
+        if (peakEl) peakEl.textContent = this.stats.peakTile;
+      }
+    }
+
+    window.Pixel2048Solver = Pixel2048Solver;
+
+    // Launch game and solver when DOM is ready
     document.addEventListener('DOMContentLoaded', () => {
-      window.game = new Game2048();
+      const game = new Game2048();
+      const solver = new Pixel2048Solver(game);
+      window.game = game;
+      window.solverInstance = solver;
+
+      // Global Console API Contract
+      window.startAutoplay = (intervalMs = 80) => solver.start(intervalMs);
+      window.stopAutoplay = () => solver.stop(false);
+      window.resetGame = () => game.reset('manual');
+      window.getGameState = () => game.getSnapshot();
+      window.solver = {
+        start: (options) => solver.start(options),
+        stop: () => solver.stop(false),
+        step: () => solver.step(),
+        hint: () => solver.hint(),
+        setSpeed: (speed) => solver.setSpeed(speed),
+        getStats: () => solver.getStats(),
+        resetStats: () => solver.resetStats()
+      };
     });
   </script>
 </body>
